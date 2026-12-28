@@ -14,7 +14,7 @@ Use each token only once: some stores replace it when it is first used.
 
 ## Lidl: "Access Denied" or logging in with Google
 
-Lidl's bot protection sometimes refuses the browser inside the app, and its Dutch login page has no Google button. Choose **Lidl: use your own browser** instead. This works on a computer and on an Android phone, with Chrome, Edge or Firefox (not on an iPhone or in Safari):
+Lidl's bot protection sometimes refuses the browser inside the app, especially when using a third party Sign-in like Google. Choose **Lidl: use your own browser** instead. This works on a computer and on an Android phone, with Chrome, Edge or Firefox (not on an iPhone or in Safari):
 
 1. Open one of the two login links (email/phone number or Google) and log in. An empty page or the Lidl Plus app at the end is normal; go back to Store Login.
 2. Tap **Copy code address**, paste it in the address bar of the same browser and open it. You see a page with code.
