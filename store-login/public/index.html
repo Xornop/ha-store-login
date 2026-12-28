@@ -17,6 +17,7 @@
   #screen { width:100%; display:block; border-radius:10px; outline:1px solid #8886; touch-action:none; user-select:none; background:var(--card); }
   #live { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; border:0; padding:0; font-size:16px; pointer-events:none; }
   .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  #manual li { margin:10px 0; } #manual li a { display:inline-block; padding:6px 0; }
   #status { color:#888; min-height:1.4em; }
   #error { color:var(--err); }
   .hidden { display:none; }
@@ -59,15 +60,16 @@
   <div id="manual" class="hidden">
     <p data-i18n="manual_intro"></p>
     <ol>
-      <li data-i18n="manual_step1"></li>
-      <li><a id="manualLink" target="_blank" rel="noopener noreferrer" data-i18n="manual_step2"></a></li>
+      <li><span data-i18n="manual_step1"></span><br>
+        <a id="manualLogin" target="_blank" rel="noopener noreferrer" data-i18n="manual_login"></a><br>
+        <a id="manualGoogle" target="_blank" rel="noopener noreferrer" data-i18n="manual_google"></a></li>
+      <li><span data-i18n="manual_step2"></span><br>
+        <button id="manualCopy" class="sec"></button></li>
       <li data-i18n="manual_step3"></li>
-      <li data-i18n="manual_step4"></li>
     </ol>
-    <textarea id="manualValue" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="com.lidlplus.app://callback?code=…"></textarea>
+    <textarea id="manualValue" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="manual_ph"></textarea>
     <div class="row">
       <button id="manualSubmit" data-i18n="manual_submit"></button>
-      <button id="manualCopy" class="sec" data-i18n="manual_copy"></button>
       <button id="manualBack" class="sec" data-i18n="back"></button>
     </div>
   </div>
@@ -161,8 +163,8 @@ function startLogin(provider) {
   connect(() => send({ t: 'start', provider: provider.key }));
 }
 
-// Login with the user's own browser: get a link, paste back the app redirect
-let manualId = null;
+// Login with the user's own browser: get links, paste back the page with the code
+let manualId = null, manualSource = '';
 async function post(path, body) {
   const r = await fetch(path, {
     method: 'POST',
@@ -179,7 +181,9 @@ async function startManual(provider) {
     const { ok, data } = await post('manual/start', { provider: provider.key });
     if (!ok) { setError(tr(data) || T.manual_failed); return; }
     manualId = data.id;
-    $('manualLink').href = data.url;
+    $('manualLogin').href = data.links.login;
+    $('manualGoogle').href = data.links.google;
+    manualSource = data.links.source;
     $('manualValue').value = '';
     $('manualCopy').textContent = T.manual_copy;
     show('manual');
@@ -197,10 +201,16 @@ $('manualSubmit').onclick = async () => {
   $('manualSubmit').disabled = false;
 };
 $('manualCopy').onclick = async () => {
-  const url = $('manualLink').href;
-  // The clipboard API needs https; without it, put the link in the text box to copy by hand
-  try { await navigator.clipboard.writeText(url); $('manualCopy').textContent = T.copied; }
-  catch { $('manualValue').value = url; $('manualValue').select(); document.execCommand('copy'); }
+  // The clipboard API needs https; without it, copy via the text box
+  let copied = false;
+  try { await navigator.clipboard.writeText(manualSource); copied = true; }
+  catch {
+    $('manualValue').value = manualSource;
+    $('manualValue').select();
+    copied = document.execCommand('copy');
+    if (copied) $('manualValue').value = ''; // else leave it there to copy by hand
+  }
+  if (copied) $('manualCopy').textContent = T.copied;
 };
 $('manualBack').onclick = () => { setError(''); setStatus(''); show('start'); };
 

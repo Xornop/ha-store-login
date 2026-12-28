@@ -1,7 +1,7 @@
 'use strict';
 
 // Login with the user's own browser: we only hand out the login link and later exchange the
-// code from the pasted app redirect. For stores whose bot protection refuses our browser.
+// code from the text the user pastes back. For stores whose bot protection refuses our browser.
 const crypto = require('crypto');
 const express = require('express');
 const providers = require('./providers');
@@ -18,7 +18,7 @@ function forget(id) {
 }
 
 const router = express.Router();
-router.use(express.json({ limit: '20kb' }));
+router.use(express.json({ limit: '500kb' }));
 
 router.post('/start', (req, res) => {
   const key = String((req.body || {}).provider || '');
@@ -31,7 +31,7 @@ router.post('/start', (req, res) => {
   const timer = setTimeout(() => forget(id), MANUAL_TIMEOUT_MS);
   timer.unref();
   pending.set(id, { provider, timer });
-  return res.json({ id, url: provider.authUrl });
+  return res.json({ id, links: provider.manualLinks });
 });
 
 router.post('/finish', async (req, res) => {
@@ -40,7 +40,11 @@ router.post('/finish', async (req, res) => {
   if (!login) return res.status(410).json({ key: 'manual_expired', restart: true });
 
   const { provider } = login;
-  const code = provider.extract(provider.findRedirect(value));
+  const redirect = provider.findRedirect(String(value || ''));
+  if (redirect && new URL(redirect).searchParams.get('error') === 'login_required') {
+    return res.status(400).json({ key: 'manual_not_logged_in' });
+  }
+  const code = provider.extract(redirect);
   // Wrong text pasted, or from an older link: keep this login so the user can try again
   if (!code) return res.status(400).json({ key: 'manual_no_code' });
 
