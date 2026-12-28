@@ -25,5 +25,18 @@
   "timeout": "Time is up, please start again.",
   "http_block": "The store answered with HTTP {status} (possibly bot protection)",
   "load_failed": "Could not load the store list.",
-  "screen_alt": "Remote browser"
+  "screen_alt": "Remote browser",
+  "login_own_browser": "{name}: use your own browser",
+  "manual_intro": "Use this if the store blocks the built-in browser (“Access Denied”). You need a browser on a computer, not a phone. The link works for 15 minutes.",
+  "manual_step1": "Open a new tab, press F12 (developer tools), choose the Network tab and turn on “Preserve log” (Firefox: “Persist Logs”). Copy the link below into that tab.",
+  "manual_step2": "Lidl login link",
+  "manual_step3": "Log in as usual. At the end the page seems to do nothing: that is normal.",
+  "manual_step4": "Type “callback?code” in the filter of the Network tab, right-click the line that starts with “callback?code=”, choose Copy → Copy URL and paste it below right away. Do not share this address with anyone.",
+  "manual_submit": "Get token",
+  "manual_copy": "Copy link",
+  "manual_no_code": "No login code found. Paste the whole address starting with com.lidlplus.app://, from the link shown here.",
+  "manual_expired": "This login link has expired. Please start again.",
+  "manual_unsupported": "This store does not support logging in with your own browser.",
+  "manual_failed": "No answer from the add-on. Please try again.",
+  "http_block_manual": "{name} refused the built-in browser (HTTP {status}). Press Stop and choose “{name}: use your own browser”."
 }

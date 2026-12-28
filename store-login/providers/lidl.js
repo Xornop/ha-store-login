@@ -15,6 +15,8 @@ const LIDL = {
 module.exports = {
   key: 'lidl',
   name: 'Lidl',
+  // Lidl's bot protection sometimes refuses the add-on browser ("Access Denied")
+  manual: true,
   create() {
     const { verifier, challenge } = pkce();
     const state = randomState();
@@ -31,6 +33,8 @@ module.exports = {
     });
     return {
       authUrl: `https://${LIDL.domain}/connect/authorize?${params.toString()}`,
+      // Find the redirect in pasted text, e.g. a whole console line or a copied cURL command
+      findRedirect: (text) => (String(text).match(/com\.lidlplus\.app:\/\/[^\s'"<>^]+/) || [null])[0],
       extract: (value) => extractCode(value, 'com.lidlplus.app:', state),
       exchange: async (code) => {
         const basic = Buffer.from(`${LIDL.clientId}:secret`).toString('base64');

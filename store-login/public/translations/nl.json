@@ -25,5 +25,18 @@
   "timeout": "Tijd verstreken, start opnieuw.",
   "http_block": "De winkel antwoordde met HTTP {status} (mogelijk bot-blokkade)",
   "load_failed": "Kon de winkellijst niet laden.",
-  "screen_alt": "Externe browser"
+  "screen_alt": "Externe browser",
+  "login_own_browser": "{name}: via je eigen browser",
+  "manual_intro": "Gebruik dit als de winkel de ingebouwde browser blokkeert (“Access Denied”). Je hebt een browser op een computer nodig, geen telefoon. De link werkt 15 minuten.",
+  "manual_step1": "Open een nieuw tabblad, druk op F12 (ontwikkelaarstools), kies het tabblad Netwerk en zet “Logboek bewaren” (Preserve log) aan. Kopieer de link hieronder naar dat tabblad.",
+  "manual_step2": "Inloglink van Lidl",
+  "manual_step3": "Log in zoals je gewend bent. Aan het eind lijkt de pagina niets te doen: dat hoort zo.",
+  "manual_step4": "Typ “callback?code” in het filter van het tabblad Netwerk, klik met rechts op de regel die begint met “callback?code=”, kies Kopiëren → URL kopiëren en plak die meteen hieronder. Deel dit adres met niemand.",
+  "manual_submit": "Token ophalen",
+  "manual_copy": "Link kopiëren",
+  "manual_no_code": "Geen logincode gevonden. Plak het hele adres dat begint met com.lidlplus.app://, van de link die hier staat.",
+  "manual_expired": "Deze inloglink is verlopen. Begin opnieuw.",
+  "manual_unsupported": "Deze winkel ondersteunt inloggen via je eigen browser niet.",
+  "manual_failed": "Geen antwoord van de add-on. Probeer het opnieuw.",
+  "http_block_manual": "{name} weigert de ingebouwde browser (HTTP {status}). Druk op Stop en kies “{name}: via je eigen browser”."
 }
