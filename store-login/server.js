@@ -6,6 +6,7 @@ const express = require('express');
 const { WebSocketServer } = require('ws');
 const { chromium } = require('playwright');
 const providers = require('./providers');
+const manual = require('./manual');
 
 const PORT = 8099;
 const SESSION_TIMEOUT_MS = 5 * 60 * 1000;
@@ -161,6 +162,13 @@ async function startSession(ws, key) {
   page.on('requestfailed', (req) => onCode(extract(req.url())));
   page.on('framenavigated', (frame) => onCode(extract(frame.url())));
   page.on('response', async (res) => {
+    // Bot protection can refuse the login page itself, but also a later step
+    const req = res.request();
+    if (res.status() >= 400 && req.isNavigationRequest() && req.frame() === page.mainFrame()) {
+      console.log(`${provider.name} page refused: HTTP ${res.status()}`);
+      const key = provider.manual ? 'http_block_manual' : 'http_block';
+      send(ws, { t: 'status', key, status: res.status(), name: provider.name });
+    }
     try {
       fromHeaders(await res.allHeaders());
     } catch {
@@ -206,7 +214,6 @@ async function startSession(ws, key) {
     .then((res) => {
       const status = res ? res.status() : 0;
       console.log(`${provider.name} login page HTTP ${status}`);
-      if (status >= 400) send(ws, { t: 'status', key: 'http_block', status });
     })
     .catch(() => {});
 }
@@ -250,6 +257,7 @@ async function handle(ws, msg) {
 
 const app = express();
 app.use(express.static(path.join(__dirname, 'public')));
+app.use('/manual', manual);
 app.get('/providers', (req, res) => res.json(providers.list));
 
 const server = http.createServer(app);

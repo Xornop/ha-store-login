@@ -25,5 +25,21 @@
   "timeout": "Time is up, please start again.",
   "http_block": "The store answered with HTTP {status} (possibly bot protection)",
   "load_failed": "Could not load the store list.",
-  "screen_alt": "Remote browser"
+  "screen_alt": "Remote browser",
+  "login_own_browser": "{name}: use your own browser",
+  "manual_intro": "Use this if the store blocks the built-in browser (“Access Denied”) or if you log in with Google. It works on a computer and on an Android phone, with Chrome, Edge or Firefox. It does not work on an iPhone or in Safari. You have 15 minutes.",
+  "manual_step1": "Log in with one of these links. If you end up on an empty page or in the Lidl Plus app, that is normal: come back here.",
+  "manual_step2": "Copy the code address, paste it in the address bar of the same browser and open it. You then see a page with code.",
+  "manual_step3": "Select all text on that page, copy it and paste it below right away. Do not share this text with anyone.",
+  "manual_submit": "Get token",
+  "manual_copy": "Copy code address",
+  "manual_no_code": "No login code found. Copy all text of the page from step 2, using the address shown here.",
+  "manual_expired": "This login link has expired. Please start again.",
+  "manual_unsupported": "This store does not support logging in with your own browser.",
+  "manual_failed": "No answer from the add-on. Please try again.",
+  "http_block_manual": "{name} refused the built-in browser (HTTP {status}). Press Stop and choose “{name}: use your own browser”.",
+  "manual_login": "Log in with email or phone number",
+  "manual_google": "Log in with Google",
+  "manual_ph": "Paste the text here",
+  "manual_not_logged_in": "You are not logged in to Lidl in that browser yet. Do step 1 in the same browser, then repeat step 2."
 }

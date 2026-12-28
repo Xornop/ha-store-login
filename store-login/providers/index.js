@@ -5,9 +5,10 @@ const stores = [require('./ah'), require('./jumbo'), require('./lidl'), require(
 const byKey = Object.fromEntries(stores.map((s) => [s.key, s]));
 
 module.exports = {
-  list: stores.map(({ key, name }) => ({ key, name })),
+  // manual: the store also supports logging in with the user's own browser (see manual.js)
+  list: stores.map(({ key, name, manual }) => ({ key, name, manual: !!manual })),
   create(key) {
     const store = byKey[key] || stores[0];
-    return { key: store.key, name: store.name, ...store.create() };
+    return { key: store.key, name: store.name, manual: !!store.manual, ...store.create() };
   },
 };

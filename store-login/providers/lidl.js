@@ -12,9 +12,22 @@ const LIDL = {
   language: 'nl-NL',
 };
 
+// Read the code from what the user pasted: the page source with the answer form, or the app
+// redirect itself (also inside a console line or cURL command). Returns a redirect address.
+function findRedirect(text) {
+  const direct = text.match(/com\.lidlplus\.app:\/\/callback\?[^\s'"<>^]+/);
+  if (direct) return direct[0];
+  const field = (name) => (text.match(new RegExp(`name=['"]${name}['"]\\s+value=['"]([^'"]+)['"]`)) || [])[1];
+  const query = new URLSearchParams();
+  for (const name of ['code', 'state', 'error']) if (field(name)) query.set(name, field(name));
+  return query.size ? `${LIDL.redirect}?${query}` : null;
+}
+
 module.exports = {
   key: 'lidl',
   name: 'Lidl',
+  // Lidl's bot protection sometimes refuses the add-on browser ("Access Denied")
+  manual: true,
   create() {
     const { verifier, challenge } = pkce();
     const state = randomState();
@@ -29,8 +42,22 @@ module.exports = {
       Country: LIDL.country,
       language: LIDL.language,
     });
+    // Own browser: with form_post Lidl puts the code in a normal page instead of an app
+    // address. view-source shows that page as text (and does not open the Lidl Plus app).
+    const formQuery = `${params}&response_mode=form_post`;
+    const social = new URLSearchParams({
+      ReturnUrl: `/connect/authorize/callback?${formQuery}`,
+      provider: 'Google',
+    });
     return {
       authUrl: `https://${LIDL.domain}/connect/authorize?${params.toString()}`,
+      manualLinks: {
+        login: `https://${LIDL.domain}/connect/authorize?${formQuery}`,
+        // Lidl accepts Google for the Netherlands, but its Dutch login page has no button for it
+        google: `https://${LIDL.domain}/account/social-login?${social}`,
+        source: `view-source:https://${LIDL.domain}/connect/authorize?${formQuery}&prompt=none`,
+      },
+      findRedirect,
       extract: (value) => extractCode(value, 'com.lidlplus.app:', state),
       exchange: async (code) => {
         const basic = Buffer.from(`${LIDL.clientId}:secret`).toString('base64');

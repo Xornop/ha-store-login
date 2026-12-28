@@ -25,5 +25,21 @@
   "timeout": "Tijd verstreken, start opnieuw.",
   "http_block": "De winkel antwoordde met HTTP {status} (mogelijk bot-blokkade)",
   "load_failed": "Kon de winkellijst niet laden.",
-  "screen_alt": "Externe browser"
+  "screen_alt": "Externe browser",
+  "login_own_browser": "{name}: via je eigen browser",
+  "manual_intro": "Gebruik dit als de winkel de ingebouwde browser blokkeert (“Access Denied”) of als je met Google inlogt. Het werkt op een computer en op een Android-telefoon, met Chrome, Edge of Firefox. Het werkt niet op een iPhone of in Safari. Je hebt 15 minuten.",
+  "manual_step1": "Log in via een van deze links. Kom je daarna op een lege pagina of in de Lidl Plus-app, dan is dat normaal: kom hier terug.",
+  "manual_step2": "Kopieer het code-adres, plak het in de adresbalk van dezelfde browser en open het. Je ziet dan een pagina met code.",
+  "manual_step3": "Selecteer alle tekst op die pagina, kopieer die en plak hem meteen hieronder. Deel deze tekst met niemand.",
+  "manual_submit": "Token ophalen",
+  "manual_copy": "Code-adres kopiëren",
+  "manual_no_code": "Geen logincode gevonden. Kopieer alle tekst van de pagina uit stap 2, met het adres dat hier staat.",
+  "manual_expired": "Deze inloglink is verlopen. Begin opnieuw.",
+  "manual_unsupported": "Deze winkel ondersteunt inloggen via je eigen browser niet.",
+  "manual_failed": "Geen antwoord van de add-on. Probeer het opnieuw.",
+  "http_block_manual": "{name} weigert de ingebouwde browser (HTTP {status}). Druk op Stop en kies “{name}: via je eigen browser”.",
+  "manual_login": "Inloggen met e-mail of telefoonnummer",
+  "manual_google": "Inloggen met Google",
+  "manual_ph": "Plak de tekst hier",
+  "manual_not_logged_in": "Je bent in die browser nog niet ingelogd bij Lidl. Doe stap 1 in dezelfde browser en herhaal daarna stap 2."
 }

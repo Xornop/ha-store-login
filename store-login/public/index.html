@@ -17,6 +17,7 @@
   #screen { width:100%; display:block; border-radius:10px; outline:1px solid #8886; touch-action:none; user-select:none; background:var(--card); }
   #live { position:absolute; left:0; top:0; width:1px; height:1px; opacity:0; border:0; padding:0; font-size:16px; pointer-events:none; }
   .row { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+  #manual li { margin:10px 0; } #manual li a { display:inline-block; padding:6px 0; }
   #status { color:#888; min-height:1.4em; }
   #error { color:var(--err); }
   .hidden { display:none; }
@@ -54,6 +55,23 @@
         <button id="typeEnter" data-i18n="type_enter"></button>
       </div>
     </details>
+  </div>
+
+  <div id="manual" class="hidden">
+    <p data-i18n="manual_intro"></p>
+    <ol>
+      <li><span data-i18n="manual_step1"></span><br>
+        <a id="manualLogin" target="_blank" rel="noopener noreferrer" data-i18n="manual_login"></a><br>
+        <a id="manualGoogle" target="_blank" rel="noopener noreferrer" data-i18n="manual_google"></a></li>
+      <li><span data-i18n="manual_step2"></span><br>
+        <button id="manualCopy" class="sec"></button></li>
+      <li data-i18n="manual_step3"></li>
+    </ol>
+    <textarea id="manualValue" autocomplete="off" autocapitalize="off" spellcheck="false" data-i18n-ph="manual_ph"></textarea>
+    <div class="row">
+      <button id="manualSubmit" data-i18n="manual_submit"></button>
+      <button id="manualBack" class="sec" data-i18n="back"></button>
+    </div>
   </div>
 
   <div id="result" class="hidden">
@@ -99,6 +117,7 @@ function setError(t) { $('error').textContent = t || ''; }
 function show(which) {
   $('startBox').classList.toggle('hidden', which !== 'start');
   $('browser').classList.toggle('hidden', which !== 'browser');
+  $('manual').classList.toggle('hidden', which !== 'manual');
   $('result').classList.toggle('hidden', which !== 'result');
   $('intro').classList.toggle('hidden', which === 'result');
 }
@@ -144,13 +163,71 @@ function startLogin(provider) {
   connect(() => send({ t: 'start', provider: provider.key }));
 }
 
-// Build one login button per store, as listed by the server
+// Login with the user's own browser: get links, paste back the page with the code
+let manualId = null, manualSource = '';
+async function post(path, body) {
+  const r = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+  const data = await r.json().catch(() => ({ key: 'manual_failed' }));
+  return { ok: r.ok, data };
+}
+async function startManual(provider) {
+  setError(''); setStatus('');
+  $('provName').textContent = provider.name;
+  try {
+    const { ok, data } = await post('manual/start', { provider: provider.key });
+    if (!ok) { setError(tr(data) || T.manual_failed); return; }
+    manualId = data.id;
+    $('manualLogin').href = data.links.login;
+    $('manualGoogle').href = data.links.google;
+    manualSource = data.links.source;
+    $('manualValue').value = '';
+    $('manualCopy').textContent = T.manual_copy;
+    show('manual');
+  } catch { setError(T.manual_failed); }
+}
+$('manualSubmit').onclick = async () => {
+  setError(''); setStatus(T.code_received);
+  $('manualSubmit').disabled = true;
+  try {
+    const { ok, data } = await post('manual/finish', { id: manualId, value: $('manualValue').value });
+    if (ok) { $('token').value = data.refresh_token; show('result'); }
+    else { setError(tr(data) || T.manual_failed); if (data.restart) show('start'); }
+  } catch { setError(T.manual_failed); }
+  setStatus('');
+  $('manualSubmit').disabled = false;
+};
+$('manualCopy').onclick = async () => {
+  // The clipboard API needs https; without it, copy via the text box
+  let copied = false;
+  try { await navigator.clipboard.writeText(manualSource); copied = true; }
+  catch {
+    $('manualValue').value = manualSource;
+    $('manualValue').select();
+    copied = document.execCommand('copy');
+    if (copied) $('manualValue').value = ''; // else leave it there to copy by hand
+  }
+  if (copied) $('manualCopy').textContent = T.copied;
+};
+$('manualBack').onclick = () => { setError(''); setStatus(''); show('start'); };
+
+// Build the login buttons per store, as listed by the server
 loadTranslations().then(() => fetch('providers')).then((r) => r.json()).then((list) => {
   list.forEach((p) => {
     const b = document.createElement('button');
     b.textContent = fmt(T.login_to, { name: p.name });
     b.onclick = () => startLogin(p);
     $('startBox').appendChild(b);
+    if (p.manual) {
+      const own = document.createElement('button');
+      own.className = 'sec';
+      own.textContent = fmt(T.login_own_browser, { name: p.name });
+      own.onclick = () => startManual(p);
+      $('startBox').appendChild(own);
+    }
   });
 }).catch(() => setError(T.load_failed));
 
