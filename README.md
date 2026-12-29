@@ -16,7 +16,7 @@ Use each token only once: some stores replace it when it is first used.
 
 Lidl's bot protection sometimes refuses the browser inside the app, especially when using a third party Sign-in like Google. Choose **Lidl: use your own browser** instead. This works on a computer and on an Android phone, with Chrome, Edge or Firefox (not on an iPhone or in Safari):
 
-1. Open one of the two login links (email/phone number or Google) and log in. An empty page or the Lidl Plus app at the end is normal; go back to Store Login.
+1. Open one of the two login links (email/phone number or Google) and log in. At the end the page seems to do nothing, or you see a warning or the Lidl Plus app. That is normal: you are logged in, but not done yet. Go back to Store Login for step 2.
 2. Tap **Copy code address**, paste it in the address bar of the same browser and open it. You see a page with code.
 3. Select all text on that page, copy it and paste it in Store Login right away to get your token. Do not share this text with anyone.
 
