@@ -42,17 +42,18 @@ module.exports = {
       Country: LIDL.country,
       language: LIDL.language,
     });
-    // Own browser: with form_post Lidl puts the code in a normal page instead of an app
-    // address. view-source shows that page as text (and does not open the Lidl Plus app).
+    // Own browser, step 1: a normal login (only the Lidl session cookie matters). Step 2: with
+    // form_post Lidl puts the code in a normal page and view-source shows that page as text.
+    // Don't use form_post for step 1: Chrome then warns that the form is not secure.
     const formQuery = `${params}&response_mode=form_post`;
     const social = new URLSearchParams({
-      ReturnUrl: `/connect/authorize/callback?${formQuery}`,
+      ReturnUrl: `/connect/authorize/callback?${params}`,
       provider: 'Google',
     });
     return {
       authUrl: `https://${LIDL.domain}/connect/authorize?${params.toString()}`,
       manualLinks: {
-        login: `https://${LIDL.domain}/connect/authorize?${formQuery}`,
+        login: `https://${LIDL.domain}/connect/authorize?${params}`,
         // Lidl accepts Google for the Netherlands, but its Dutch login page has no button for it
         google: `https://${LIDL.domain}/account/social-login?${social}`,
         source: `view-source:https://${LIDL.domain}/connect/authorize?${formQuery}&prompt=none`,
